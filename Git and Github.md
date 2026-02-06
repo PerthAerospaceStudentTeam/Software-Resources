@@ -474,7 +474,7 @@ Use the following command to identify the hash of the commit relating to your br
 
 `git reflog --no-abbrev`
 
-Alternatively, the "--no-abbrev" flag can be ommitted for improved ease of reading. Find the hash that is at the tip of the deleted branch (ie. the latest commit on that branch).
+Alternatively, the "--no-abbrev" flag can be omitted for improved ease of reading. Find the hash that is at the tip of the deleted branch (ie. the latest commit on that branch).
 
 If the branch was just deleted, the delete message should contain text similar to:
 
