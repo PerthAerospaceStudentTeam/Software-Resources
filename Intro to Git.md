@@ -1302,7 +1302,7 @@ Now that the the changes from the remote repository have been fetched and verifi
 
 Pull the commits from the origin and resolve any merge conflicts that might arise.
 
-> ![NOTE]
+> [!NOTE]
 > Usually, the merge strategy would be employed, however, the rebase strategy should be used here as the repositories do not share a common root commit.
 
 <details>
