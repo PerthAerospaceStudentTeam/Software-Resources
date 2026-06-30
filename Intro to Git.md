@@ -1,3 +1,61 @@
+# Introduction to Git
+
+This is a reference manual to help introduce readers to Git and version control. This guide will cover the basics of what Git is and how to use it for a basic project. This includes an example exercise and some extra information on more advanced functionality.
+
+# Contents
+
+<!--
+
+Now, heading ids in GitHub flavoured markdown don't really work too well. This can either be done using html, as seen below:
+
+<h1 id="custom-id">This is a heading</h1>
+
+Look at [this heading](#custom-id)
+
+or, this could be done with GitHub's automatically generated section headers:
+
+# This is a heading
+
+Look at [this heading](#this-is-a-heading)
+
+I suppose for now, I will stick with the latter as the markdown headings seem more readable albeit less flexible.
+
+-->
+
+* [Version Control Systems](#version-control-systems)
+
+* [Git](#git)
+
+  * [Installation](#installation)
+  
+  * [How to Use Git](#how-to-use-git)
+  
+    * [Initialisation](#initialisation)
+    
+    * [Configuration](#configuration)
+    
+    * [Staging Your Changes](#staging-your-changes)
+    
+    * [Committing Your Changes](#committing-your-changes)
+    
+    * [Removing Files](#removing-files)
+    
+    * [Branching](#branching)
+    
+    * [Merging](#merging)
+    
+    * [Tagging](#tagging)
+    
+    * [Stashing](#stashing)
+    
+    * [Remote Repositories](#remote-repositories)
+    
+  * [Best Practices](#best-practices)
+  
+  * [Advanced Functionality](#advanced-functionality)
+  
+  * [Exercise - Local Repository](#exercise)
+
 # Version Control Systems
 
 Version Control Systems (VCSs) are used to track all changes made to a project and maintain a history of these changes. It is also possible to maintain multiple different versions of the same project at the same time. VCSs can be considered a type of archive in which metadata can be stored along with a copy of the data itself. This is useful for maintaining projects as it often indicates who made what changes and at what time.
@@ -769,6 +827,9 @@ This will match the directories `./dir2/dir4/dir5` and `./dir2/dir6/dir7/dir5/`,
 
 This section will allow you to use the commands above to create and manage a simple Git repository. It would be useful to attempt each part before verifying with the solution. Be aware that there may exist multiple methods to complete the task and that the provided solution is primarily an example answer.
 
+> [!NOTE]
+> Some level of C will be required for this exercise. If you are not confident with C, then focus on the Git commands. For the specific tasks which require C code to be written, you can copy the solution code and modify it slightly so that the two pieces of code differ.
+
 ### 1. Create a Repository
 
 For this task, a new repository should be created called `Git-Workshop`.
@@ -1234,104 +1295,6 @@ Merge the hello-world branch into the main branch and delete the hello-world bra
 
   ```
   git branch -d hello-world
-  ```
-
-</details>
-
-### 11. Adding a Remote Repository
-
-Adding a remote repository is essential in collaborative work, but can also be useful in backing up local repositories. More often than not, the remote repository will be hosted on GitHub or a different cloud service. The remote repository will serve as a centralised repository which will contain the main source code of the project.
-
-Add a remote repository from GitHub. The url for the remote repository should be: `https://github.com/PerthAerospaceStudentTeam/Git-Workshop.git`.
-
-<details>
-  <summary>Click to Reveal the Answer</summary>
-
-  ```
-  git remote add origin https://github.com/PerthAerospaceStudentTeam/Git-Workshop.git
-  ```
-
-</details>
-
-### 12. Fetching from a Remote Repository
-
-Sometimes, it is useful to fetch from a remote repository to check what changes have been made upstream. This can be preferred over simply pulling from the upstream as it allows for full control over when the merge actually occurs.
-
-Fetch the upstream changes from the remote repository and then check for any differences between the upstream main and the local main.
-
-<details>
-  <summary>Click to Reveal the Answer</summary>
-
-  ```
-  git fetch
-  ```
-
-  This fetches the origin branches and puts them into the current repository. These branches are not merged into the local branches however, and are instead placed into a separate storage location. This is usually indicated when using `git fetch`.
-
-  ![An example output of git fetch](Images/Git/Git%20Exercise%2012-Fetching.PNG "An example output of git fetch")
-
-  For example, the above image shows that the main branch and the file-operations branches were fetched and changed to the origin/main branch and origin/file-operations branch respectively.
-
-  To check the differences between the current main branch and the upstream main branch, the `git diff` command can be used. However, assuming that the `main` executable file is still in the current working directory, Git may have returned an error stating that the term "main" is ambiguous as it refers to both the local branch and the file in the current working directory. There are a few different ways of fixing this issue, some of which are shown below:
-
-  Use the hash instead of the branch name:
-  
-  ```
-  git diff 01cf261d origin/main
-  ```
-
-  or, assuming that the current HEAD is on the main branch, use HEAD instead:
-
-  ```
-  git diff HEAD origin/main
-  ```
-
-  or, use `..` between the branch names to signify to Git that both specified names are revisions and not files.
-
-  ```
-  git diff main..origin/main
-  ```
-
-</details>
-
-<!-- This needs to be redone. The remote should be pulled from the beginning somehow allowing for a common first commit. Either that, or don't worry about remotes in this walkthrough. Similarly, it should also be redone to use merging not rebasing -->
-
-### 13. Pulling from a Remote Repository
-
-Now that the the changes from the remote repository have been fetched and verified, we can safely merge the commits into the local repository. This can either be done by using the merge command to merge from origin/main into the current main, or it can be done by pulling from the remote. Pulling from the remote also fetches the references, so usually there is no need to fetch then pull, but for completeness we have covered both.
-
-Pull the commits from the origin and resolve any merge conflicts that might arise.
-
-> [!NOTE]
-> Usually, the merge strategy would be employed, however, the rebase strategy should be used here as the repositories do not share a common root commit.
-
-<details>
-  <summary>Click to Reveal the Answer</summary>
-
-  <br>
-
-  First, the strategy for which the merge will occur must be specified. This is due to the evident difference in code in the local repository and that for the remote where both change the same files. For now we will set rebasing as the default reconciliation strategy for divergent branches. This is as the two repositories do not share a common commit, so they cannot be merged using `git merge`.
-
-  ```
-  git config pull.rebase true
-  ```
-
-  Now, pull from the origin:
-
-  ```
-  git pull origin main
-  ```
-
-  There should have been some warnings indicating that a merge conflict has occurred. Resolve this conflict by entering each file manually and deleting the added symbols. To see which files have been affected, the status command can be used:
-
-  ```
-  git status
-  ```
-
-  Once all of the merge conflicts have been resolved, stage the affected files and then run:
-
-  ```
-  git rebase --continue
   ```
 
 </details>
