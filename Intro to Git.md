@@ -49,6 +49,8 @@ I suppose for now, I will stick with the latter as the markdown headings seem mo
     * [Stashing](#stashing)
     
     * [Remote Repositories](#remote-repositories)
+
+    * [Using .gitignore](#using-gitignore)
     
   * [Best Practices](#best-practices)
   
@@ -554,6 +556,123 @@ To remove a remote repository, the following command can be used:
 
 where `{name}` is the name of the remote repository (usually origin).
 
+### Using .gitignore
+
+There may sometimes exist some files within the current working directory that should not be committed to the repository. These can be build files that would otherwise clutter the repository, log files or debug files that are for local testing, or any files with secrets/personal information that should not be committed to the repository. Instead of manually dealing with these files by never staging them and stashing these files on every checkout, Git provides a much easier and convenient way of ensuring these files are not committed or added to the repository.
+
+To omit files or directories from a commit, a .gitignore file must first be created. This file should be in the root directory of the repository (the same directory that contains the .git directory). Within this file, simple patterns can be specified to omit files according to their paths or names.
+
+For example, a .gitignore file that would omit all files called "foo" and all directories called "bar/" would look like:
+
+```
+foo
+bar/
+```
+
+This can become more advanced when using wildcard characters like "*" or "?" to match generic path names. The asterisk matches a file/directory regardless of the name, whereas the question mark only matches one character that can be anything. Much like regex, a range of characters can be specified by using square brackets like so: [A-Za-z]. To match all directories or all files, a "\*\*" can be used before or after a pattern. For example, "\*\*/foo" matches the foo file in any directory above it (same as using only "foo"). The "bar/\*\*" pattern matches all of the files/directories inside the bar/ directory. Similarly, using "foo/\*\*/bar" matches all bar regardless of how many directories are between foo and bar.
+
+To better illustrate the possibilities with a .gitignore file, assume a current file structure similar to that below:
+
+```
+./
+├── dir1/
+│   ├── file1.txt
+│   ├── file2.txt
+│   ├── file3.txt
+│   └── file4.exe
+├── dir2/
+│   ├── dir4/
+│   │   ├── dir5/
+│   │   │   ├── file5.txt
+│   │   │   └── file6.log
+│   │   ├── file5.txt
+│   │   └── file6.exe
+│   ├── dir6/
+│   │   └── dir7/
+│   │       └── dir5/
+│   │           └── file7.log
+│   ├── file7.obj
+│   ├── file8.obj
+│   └── data
+├── dir3/
+│   └── dir4/
+│       ├── dir5/
+│       │   └── file8.log
+│       ├── file9.txt
+│       └── file1.txt
+└── data/
+    └── file10.log
+```
+
+To exclude all .log files, a .gitignore file may look like:
+
+```
+*.log
+```
+
+or like:
+
+```
+**/*.log
+```
+
+<br>
+
+To exclude all the files in dir1, a .gitignore file may look like:
+
+```
+dir1/
+```
+
+or like:
+
+```
+dir1/**
+```
+
+<br>
+
+To exclude all files that begin with "file", a .gitignore file may look like:
+
+```
+file*
+```
+
+Whereas, to exclude all files that begin with file and are .txt files, a .gitignore file may look like:
+
+```
+file*.txt
+```
+
+<br>
+
+To match a directory with an unknown path, but a known common root, the following may be used in a .gitignore file:
+
+```
+dir2/**/dir5/
+```
+
+This will match the directories `./dir2/dir4/dir5` and `./dir2/dir6/dir7/dir5/`, but not `./dir3/dir4/dir5/`. This matches `dir5/` as long as it comes after `dir2/`, but `dir5/` does not necessarily have to be a direct child of `dir2/`. 
+
+<br>
+
+> [!NOTE]
+> There exists a difference between using `name/` and `name` in a .gitignore file.
+> For example, a .gitignore file that looks like:
+> 
+> ```
+> data
+> ```
+> 
+> will match all the files in the `./data/` directory and it will also match the file at `./dir2/data`,
+> whereas a .gitignore file that looks like:
+>
+> ```
+> data/
+> ```
+>
+> will only match the `./data/` directory (and the files in it), but this won't match the file at `./dir2/data` which will not be omitted. 
+
 ## Best Practices
 
 <!-- NOTE: The coloured text within the headers for the Do and Don't sections have been manually converted to bold unicode
@@ -698,128 +817,6 @@ The following table demonstrates the commands or flags needed for each strategy:
 | Merging         | `git config pull.rebase false` | `--no-rebase` |
 | Rebasing        | `git config pull.rebase true`  | `--rebase`    |
 | Fast-forwarding | `git config pull.ff only`      | `--ff-only`   |
-
-</details>
-
-<br>
-
-<details>
-  <summary><b>Using .gitignore</b></summary>
-
-There may sometimes exist some files within the current working directory that should not be committed to the repository. These can be build files that would otherwise clutter the repository, log files or debug files that are for local testing, or any files with secrets/personal information that should not be committed to the repository. Instead of manually dealing with these files by never staging them and stashing these files on every checkout, Git provides a much easier and convenient way of ensuring these files are not committed or added to the repository.
-
-To omit files or directories from a commit, a .gitignore file must first be created. This file should be in the root directory of the repository (the same directory that contains the .git directory). Within this file, simple patterns can be specified to omit files according to their paths or names.
-
-For example, a .gitignore file that would omit all files called "foo" and all directories called "bar/" would look like:
-
-```
-foo
-bar/
-```
-
-This can become more advanced when using wildcard characters like "*" or "?" to match generic path names. The asterisk matches a file/directory regardless of the name, whereas the question mark only matches one character that can be anything. Much like regex, a range of characters can be specified by using square brackets like so: [A-Za-z]. To match all directories or all files, a "\*\*" can be used before or after a pattern. For example, "\*\*/foo" matches the foo file in any directory above it (same as using only "foo"). The "bar/\*\*" pattern matches all of the files/directories inside the bar/ directory. Similarly, using "foo/\*\*/bar" matches all bar regardless of how many directories are between foo and bar.
-
-To better illustrate the possibilities with a .gitignore file, assume a current file structure similar to that below:
-
-```
-./
-├── dir1/
-│   ├── file1.txt
-│   ├── file2.txt
-│   ├── file3.txt
-│   └── file4.exe
-├── dir2/
-│   ├── dir4/
-│   │   ├── dir5/
-│   │   │   ├── file5.txt
-│   │   │   └── file6.log
-│   │   ├── file5.txt
-│   │   └── file6.exe
-│   ├── dir6/
-│   │   └── dir7/
-│   │       └── dir5/
-│   │           └── file7.log
-│   ├── file7.obj
-│   ├── file8.obj
-│   └── data
-├── dir3/
-│   └── dir4/
-│       ├── dir5/
-│       │   └── file8.log
-│       ├── file9.txt
-│       └── file1.txt
-└── data/
-    └── file10.log
-```
-
-To exclude all .log files, a .gitignore file may look like:
-
-```
-*.log
-```
-
-or like:
-
-```
-**/*.log
-```
-
-<br>
-
-To exclude all the files in dir1, a .gitignore file may look like:
-
-```
-dir1/
-```
-
-or like:
-
-```
-dir1/**
-```
-
-<br>
-
-To exclude all files that begin with "file", a .gitignore file may look like:
-
-```
-file*
-```
-
-Whereas, to exclude all files that begin with file and are .txt files, a .gitignore file may look like:
-
-```
-file*.txt
-```
-
-<br>
-
-To match a directory with an unknown path, but a known common root, the following may be used in a .gitignore file:
-
-```
-dir2/**/dir5/
-```
-
-This will match the directories `./dir2/dir4/dir5` and `./dir2/dir6/dir7/dir5/`, but not `./dir3/dir4/dir5/`. This matches `dir5/` as long as it comes after `dir2/`, but `dir5/` does not necessarily have to be a direct child of `dir2/`. 
-
-<br>
-
-> <img src="Images/Git/note-icon.svg"/>$\space\space\color{#4493f8}\text{𝐍𝐨𝐭𝐞}$ <br>
-> There exists a difference between using `name/` and `name` in a .gitignore file.
-> For example, a .gitignore file that looks like:
-> 
-> ```
-> data
-> ```
-> 
-> will match all the files in the `./data/` directory and it will also match the file at `./dir2/data`,
-> whereas a .gitignore file that looks like:
->
-> ```
-> data/
-> ```
->
-> will only match the `./data/` directory (and the files in it), but this won't match the file at `./dir2/data` which will not be omitted. 
 
 </details>
 
